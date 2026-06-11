@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mahboobs Kitchen – Catering Bestellung</title>
+  <style>
+    :root {
+      --primary: #c0392b;
+      --primary-dark: #962d22;
+      --accent: #e67e22;
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --text: #2c3e50;
+      --muted: #7f8c8d;
+      --border: #e8e8e8;
+      --success: #27ae60;
+      --info-bg: #eaf4fb;
+      --info-border: #3498db;
+      --shadow: 0 2px 16px rgba(0,0,0,0.07);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #c0392b 60%, #e67e22 100%);
+      color: white;
+      padding: 22px 20px 18px;
+      text-align: center;
+    }
+    header .logo { font-size: 2rem; margin-bottom: 4px; }
+    header h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+    header .subtitle {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* ── Progress bar ── */
+    .progress-wrap {
+      background: white;
+      padding: 14px 20px 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+    .step-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 56px;
+    }
+    .step-circle {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 700;
+      transition: all 0.3s;
+    }
+    .step-node.active .step-circle  { background: var(--primary); color: white; }
+    .step-node.done   .step-circle  { background: var(--success); color: white; }
+    .step-label {
+      font-size: 0.62rem; color: var(--muted); margin-top: 3px;
+      text-align: center; white-space: nowrap;
+    }
+    .step-node.active .step-label { color: var(--primary); font-weight: 700; }
+    .step-node.done   .step-label { color: var(--success); }
+    .step-line {
+      flex: 1; height: 2px; background: var(--border);
+      margin-bottom: 18px; transition: background 0.3s;
+    }
+    .step-line.done { background: var(--success); }
+
+    /* ── Main container ── */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 14px 110px;
+    }
+
+    /* ── Step panels ── */
+    .form-step { display: none; animation: fadeUp 0.3s ease; }
+    .form-step.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 1rem; font-weight: 700; margin-bottom: 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ── Event banner ── */
+    .event-banner {
+      background: linear-gradient(135deg, #1a2a4a, #2c5282);
+      color: white; border-radius: var(--radius);
+      padding: 18px; text-align: center; margin-bottom: 14px;
+    }
+    .event-banner .ev-icon { font-size: 2rem; margin-bottom: 6px; }
+    .event-banner h2 { font-size: 1.05rem; font-weight: 800; }
+    .event-banner p  { font-size: 0.82rem; opacity: 0.8; margin-top: 4px; }
+
+    /* ── Form fields ── */
+    .form-group { margin-bottom: 14px; }
+    label {
+      display: block; font-size: 0.83rem; font-weight: 600;
+      margin-bottom: 5px; color: var(--text);
+    }
+    .req { color: var(--primary); }
+    .opt { color: var(--muted); font-weight: 400; }
+    input[type="text"], input[type="tel"],
+    input[type="email"], input[type="date"],
+    input[type="time"], input[type="number"],
+    select, textarea {
+      width: 100%; padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px; font-size: 0.93rem;
+      color: var(--text); background: white;
+      transition: border-color 0.2s;
+      -webkit-appearance: none; appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary);
+    }
+    input.err { border-color: var(--primary); background: #fff5f5; }
+    .err-msg { font-size: 0.78rem; color: var(--primary); margin-top: 4px; display: none; }
+    .err-msg.show { display: block; }
+    textarea { resize: vertical; min-height: 76px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* ── Info box ── */
+    .info-box {
+      background: var(--info-bg);
+      border-left: 3px solid var(--info-border);
+      border-radius: 6px; padding: 10px 14px;
+      font-size: 0.82rem; line-height: 1.5;
+      margin-bottom: 14px; color: var(--text);
+    }
+
+    /* ── Menu tabs ── */
+    .menu-tabs {
+      display: flex; border-bottom: 2px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1; padding: 10px 6px; text-align: center;
+      font-size: 0.83rem; font-weight: 600; color: var(--muted);
+      cursor: pointer; border: none; background: none;
+      border-bottom: 2px solid transparent; margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .menu-panel { display: none; }
+    .menu-panel.active { display: block; }
+
+    /* ── Menu categories & items ── */
+    .menu-cat-title {
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted);
+      padding: 10px 0 6px; border-bottom: 1px solid var(--border);
+      margin-bottom: 2px;
+    }
+    .menu-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .mi-info { flex: 1; margin-right: 12px; }
+    .mi-name { font-size: 0.88rem; font-weight: 600; }
+    .mi-desc { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── Quantity control ── */
+    .qty { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1.5px solid var(--primary); background: white;
+      color: var(--primary); font-size: 1.15rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center;
+      justify-content: center; transition: all 0.15s; line-height: 1;
+      padding: 0;
+    }
+    .qty-btn:active, .qty-btn:hover { background: var(--primary); color: white; }
+    .qty-num {
+      min-width: 22px; text-align: center;
+      font-weight: 700; font-size: 0.93rem;
+    }
+    .qty-num.has-qty { color: var(--primary); }
+
+    /* ── Order preview (Step 3) ── */
+    .order-preview {
+      background: #fff8f0; border: 1.5px solid #fddcaa;
+      border-radius: var(--radius); padding: 14px;
+      margin-bottom: 14px; display: none;
+    }
+    .op-title { font-size: 0.85rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+    .op-row { display: flex; align-items: center; font-size: 0.83rem; padding: 2px 0; }
+    .op-badge {
+      background: var(--primary); color: white;
+      border-radius: 4px; padding: 1px 6px;
+      font-size: 0.72rem; font-weight: 700; margin-right: 6px;
+      min-width: 26px; text-align: center;
+    }
+
+    /* ── Summary (Step 4) ── */
+    .sum-section { margin-bottom: 18px; }
+    .sum-cat {
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px;
+    }
+    .sum-row {
+      display: flex; justify-content: space-between;
+      font-size: 0.88rem; padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .sum-row:last-child { border-bottom: none; }
+    .sum-row .sl { color: var(--muted); }
+    .sum-row .sv { font-weight: 600; text-align: right; max-width: 60%; }
+
+    /* ── Bottom bar ── */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: white; padding: 12px 16px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.09);
+      display: flex; gap: 10px;
+    }
+    .btn {
+      padding: 14px 20px; border-radius: 11px;
+      font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; border: none; transition: all 0.2s;
+    }
+    .btn-primary {
+      flex: 1; background: var(--primary); color: white;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { background: #aaa; cursor: not-allowed; }
+    .btn-back {
+      background: var(--bg); color: var(--text);
+      border: 1.5px solid var(--border); display: none;
+    }
+    .btn-back:hover { background: var(--border); }
+
+    /* ── Success screen ── */
+    #success-screen {
+      display: none; text-align: center;
+      padding: 60px 24px; max-width: 420px; margin: 0 auto;
+    }
+    #success-screen.show { display: block; }
+    .suc-icon { font-size: 4.5rem; margin-bottom: 16px; }
+    .suc-title { font-size: 1.6rem; font-weight: 800; color: var(--success); margin-bottom: 12px; }
+    .suc-text { font-size: 0.95rem; color: var(--muted); line-height: 1.7; }
+    .suc-link {
+      display: inline-block; margin-top: 24px;
+      color: var(--primary); font-weight: 600; font-size: 0.9rem;
+      text-decoration: none;
+    }
+
+    @media (max-width: 440px) {
+      .row2 { grid-template-columns: 1fr; }
+      .tab-btn { font-size: 0.77rem; padding: 10px 2px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header>
+  <div class="logo">🍽️</div>
+  <h1>Mahboobs Kitchen</h1>
+  <div class="subtitle">🏐 Schleswig-Holstein Cup – Catering Bestellung</div>
+</header>
+
+<!-- ═══════════════ PROGRESS BAR ═══════════════ -->
+<div class="progress-wrap">
+  <div class="progress-steps">
+    <div class="step-node active" id="si-1">
+      <div class="step-circle" id="sc-1">1</div>
+      <div class="step-label">Termin</div>
+    </div>
+    <div class="step-line" id="sl-1"></div>
+    <div class="step-node" id="si-2">
+      <div class="step-circle" id="sc-2">2</div>
+      <div class="step-label">Kontakt</div>
+    </div>
+    <div class="step-line" id="sl-2"></div>
+    <div class="step-node" id="si-3">
+      <div class="step-circle" id="sc-3">3</div>
+      <div class="step-label">Speisen</div>
+    </div>
+    <div class="step-line" id="sl-3"></div>
+    <div class="step-node" id="si-4">
+      <div class="step-circle" id="sc-4">4</div>
+      <div class="step-label">Prüfen</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="container" id="main-wrap">
+
+  <!-- ── STEP 1: Termin & Personen ── -->
+  <div class="form-step active" id="step-1">
+    <div class="event-banner">
+      <div class="ev-icon">🏐</div>
+      <h2>Schleswig-Holstein Handball Cup</h2>
+      <p>Bestellen Sie Ihr Catering bequem im Voraus</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 Termin & Personenanzahl</div>
+
+      <div class="form-group">
+        <label>Datum <span class="req">*</span></label>
+        <input type="date" id="f-datum">
+        <div class="err-msg" id="e-datum">Bitte wählen Sie ein Datum.</div>
+      </div>
+
+      <div class="row2">
+        <div class="form-group">
+          <label>Uhrzeit <span class="req">*</span></label>
+          <input type="time" id="f-uhrzeit">
+          <div class="err-msg" id="e-uhrzeit">Bitte wählen Sie eine Uhrzeit.</div>
+        </div>
+        <div class="form-group">
+          <label>Personen <span class="req">*</span></label>
+          <input type="number" id="f-personen" min="1" max="999" placeholder="z.B. 20">
+          <div class="err-msg" id="e-personen">Mindestens 1 Person.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: Kontakt ── -->
+  <div class="form-step" id="step-2">
+    <div class="card">
+      <div class="card-title">👤 Ihre Kontaktdaten</div>
+
+      <div class="row2">
+        <div class="form-group">
+          <label>Vorname <span class="req">*</span></label>
+          <input type="text" id="f-vorname" placeholder="Max">
+          <div class="err-msg" id="e-vorname">Pflichtfeld.</div>
+        </div>
+        <div class="form-group">
+          <label>Nachname <span class="req">*</span></label>
+          <input type="text" id="f-nachname" placeholder="Mustermann">
+          <div class="err-msg" id="e-nachname">Pflichtfeld.</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Telefon <span class="req">*</span></label>
+        <input type="tel" id="f-telefon" placeholder="+49 1XX XXXXXXXX">
+        <div class="err-msg" id="e-telefon">Bitte geben Sie Ihre Telefonnummer an.</div>
+      </div>
+
+      <div class="form-group">
+        <label>E-Mail <span class="opt">(optional)</span></label>
+        <input type="email" id="f-email" placeholder="max@beispiel.de">
+      </div>
+
+      <div class="form-group">
+        <label>Sonderwünsche / Allergien <span class="opt">(optional)</span></label>
+        <textarea id="f-notizen" placeholder="Vegetarisch, Nussallergie, Halal, ..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: Speisekarte ── -->
+  <div class="form-step" id="step-3">
+    <div class="info-box">
+      💡 Wählen Sie Gerichte und Portionsanzahl. Zahlung erfolgt <strong>vor Ort</strong>.
+    </div>
+
+    <div class="order-preview" id="order-preview">
+      <div class="op-title">🛒 Ihre aktuelle Auswahl</div>
+      <div id="op-items"></div>
+    </div>
+
+    <div class="card">
+      <div class="menu-tabs">
+        <button class="tab-btn active" data-tab="sushi">🍣 Sushi</button>
+        <button class="tab-btn" data-tab="indisch">🍛 Indisch</button>
+        <button class="tab-btn" data-tab="italienisch">🍕 Italienisch</button>
+      </div>
+
+      <div class="menu-panel active" id="panel-sushi"></div>
+      <div class="menu-panel" id="panel-indisch"></div>
+      <div class="menu-panel" id="panel-italienisch"></div>
+    </div>
+  </div>
+
+  <!-- ── STEP 4: Zusammenfassung ── -->
+  <div class="form-step" id="step-4">
+    <div class="card">
+      <div class="card-title">✅ Bestellung prüfen</div>
+      <div id="final-summary"></div>
+    </div>
+    <div class="info-box">
+      💳 <strong>Zahlung erfolgt vor Ort.</strong> Nach dem Absenden melden wir uns telefonisch zur Bestätigung!
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ═══════════════ SUCCESS ═══════════════ -->
+<div id="success-screen">
+  <div class="suc-icon">🎉</div>
+  <div class="suc-title">Bestellung erhalten!</div>
+  <div class="suc-text">
+    Vielen Dank für Ihre Bestellung bei<br><strong>Mahboobs Kitchen</strong>!<br><br>
+    Wir melden uns in Kürze bei Ihnen telefonisch zur Bestätigung.<br><br>
+    <strong>Zahlung erfolgt vor Ort.</strong>
+  </div>
+  <a class="suc-link" href="https://www.mahboobs-kitchen.com">← Zurück zur Webseite</a>
+</div>
+
+<!-- ═══════════════ BOTTOM BAR ═══════════════ -->
+<div class="bottom-bar" id="bottom-bar">
+  <button class="btn btn-back" id="btn-back" onclick="prevStep()">← Zurück</button>
+  <button class="btn btn-primary" id="btn-next" onclick="nextStep()">Weiter →</button>
+</div>
+
+<script>
+const WEB3FORMS_KEY = '7b860fec-52f0-4e8e-84c3-369e61d82832';
+
+// ── Speisekarte ──────────────────────────────────────────
+const MENU = {
+  sushi: {
+    label: 'Sushi',
+    sections: [
+      { name: 'Maki (6 Stück)', items: [
+        { id:'s01', name:'Maki Sake',         desc:'Lachs' },
+        { id:'s02', name:'Maki Sake Avocado', desc:'Lachs, Avocado' },
+        { id:'s03', name:'Maki Tekka',        desc:'Thunfisch' },
+        { id:'s04', name:'Maki Ebi',          desc:'Garnelen' },
+        { id:'s05', name:'Maki Tuna',         desc:'Gebratener Thunfisch, Schnittlauch, Mayonnaise' },
+        { id:'s06', name:'Maki Avocado',      desc:'Avocado' },
+      ]},
+      { name: 'California Roll (8 Stück)', items: [
+        { id:'s07', name:'Tokyo Sake Dream',    desc:'Lachs, Avocado' },
+        { id:'s08', name:'Creamy Sake Delight', desc:'Lachs, Gurke, Frischkäse' },
+        { id:'s09', name:'Tekka Power Roll',    desc:'Thunfisch, Avocado' },
+        { id:'s10', name:'Tekka Cream Fusion',  desc:'Thunfisch, Gurke, Frischkäse' },
+        { id:'s11', name:'Crispy Ebi Crunch',   desc:'Gebackene Garnele, Avocado, Sweet-Chilli-Sauce' },
+        { id:'s12', name:'Golden Salmon Bliss', desc:'Gebratener Lachs, Gurke, Mayonnaise' },
+        { id:'s13', name:'Chicken Creamy Bite', desc:'Chicken, Gurke, Frischkäse' },
+        { id:'s14', name:'Spicy Tuna Deluxe',   desc:'Gebratener Thunfisch, Avocado, Mayonnaise' },
+      ]},
+      { name: 'Crispy Roll (8 Stück)', items: [
+        { id:'s15', name:'Tokyo Crispy Chicken', desc:'' },
+        { id:'s16', name:'Midnight Duck Roll',   desc:'' },
+        { id:'s17', name:'Fire Sake Crunch',     desc:'' },
+        { id:'s18', name:'Green Garden Crunch',  desc:'' },
+        { id:'s19', name:'Ebi Inferno Roll',     desc:'' },
+        { id:'s20', name:'Tuna Blaze Crunch',    desc:'' },
+      ]},
+    ]
+  },
+  indisch: {
+    label: 'Indische Küche',
+    sections: [
+      { name: 'Vorspeisen', items: [
+        { id:'i01', name:'Samosa',     desc:'Knusprige Teigtaschen mit Kartoffeln, Erbsen und Gewürzen' },
+        { id:'i02', name:'Pakora',     desc:'Gemüse im Kichererbsen-Teig, frittiert' },
+        { id:'i03', name:'Onion Bhaji',desc:'Frittierte Zwiebelfritter mit Gewürzen' },
+        { id:'i04', name:'Aloo Tikki', desc:'Frittierte Kartoffelpastetchen mit aromatischen Gewürzen' },
+      ]},
+      { name: 'Hähnchen-Gerichte', items: [
+        { id:'i05', name:'Butter Chicken',       desc:'Zartes Hähnchen in cremiger Tomaten-Butter-Sauce' },
+        { id:'i06', name:'Chicken Tikka Masala', desc:'Gegrilltes Hähnchen in würziger Currysauce' },
+        { id:'i07', name:'Chicken Korma',        desc:'Mildes Curry mit Sahne, Nüssen und Gewürzen' },
+        { id:'i08', name:'Chicken Biryani',      desc:'Aromatischer Reis mit Hähnchen und Gewürzen' },
+      ]},
+      { name: 'Fleisch-Gerichte', items: [
+        { id:'i09', name:'Lamb Rogan Josh', desc:'Aromatisches Lamm-Curry aus Kaschmir' },
+        { id:'i10', name:'Lamb Biryani',    desc:'Reisgericht mit Lamm und Gewürzen' },
+        { id:'i11', name:'Beef Madras',     desc:'Würziges südindisches Curry' },
+      ]},
+      { name: 'Vegetarische Gerichte', items: [
+        { id:'i12', name:'Palak Paneer', desc:'Spinat-Curry mit indischem Frischkäse' },
+        { id:'i13', name:'Chana Masala', desc:'Kichererbsen-Curry mit Tomaten und Gewürzen' },
+        { id:'i14', name:'Dal Tadka',    desc:'Gelbe Linsen mit gewürzter Butter' },
+        { id:'i15', name:'Aloo Gobi',    desc:'Kartoffeln und Blumenkohl mit Kurkuma' },
+      ]},
+      { name: 'Beilagen', items: [
+        { id:'i16', name:'Naan',         desc:'Frisches, weiches Ofenbrot' },
+        { id:'i17', name:'Basmati Reis', desc:'Aromatischer Langkornreis' },
+        { id:'i18', name:'Salat',        desc:'Frischer gemischter Salat' },
+      ]},
+      { name: 'Desserts', items: [
+        { id:'i19', name:'Kheer',          desc:'Indischer Reispudding mit Kardamom, Mandeln und Rosinen' },
+        { id:'i20', name:'Gajar ka Halwa', desc:'Süßer Karottenpudding' },
+      ]},
+    ]
+  },
+  italienisch: {
+    label: 'Italienische Küche',
+    sections: [
+      { name: 'Pizza', items: [
+        { id:'it01', name:'Pizza Margherita',        desc:'Tomatensauce, Käse' },
+        { id:'it02', name:'Pizza Salami',            desc:'Salami' },
+        { id:'it03', name:'Pizza Schinken',          desc:'Schinken' },
+        { id:'it04', name:'Pizza Funghi',            desc:'Frische Champignons' },
+        { id:'it05', name:'Pizza Tonno',             desc:'Thunfisch, Zwiebeln' },
+        { id:'it06', name:'Pizza MR. VEGGI',         desc:'Gemüse-Mix' },
+        { id:'it07', name:'Pizza CHEESEBURGER',      desc:'Rinderhack, Tomaten, Gurken, Zwiebeln, Burgersauce' },
+        { id:'it08', name:'Pizza HOT DOG',           desc:'Würstchen, Gurken, Ketchup, Remoulade, Röstzwiebeln' },
+        { id:'it09', name:'Pizza CHICKEN TERIYAKI',  desc:'Hähnchen, Brokkoli, Frühlingszwiebeln, Sesam, Teriyaki' },
+        { id:'it10', name:'Pizza MASTER CHEESE',     desc:'Hirtenkäse, Cheddar, Gouda, Mozzarella' },
+      ]},
+      { name: 'Nudeln', items: [
+        { id:'it11', name:'Tortellini alla Panna', desc:'Mit Schinken-Sahnesauce' },
+        { id:'it12', name:'Pasta Mista',           desc:'Gemischte Nudeln mit Champignons und Tomaten-Sahnesauce' },
+        { id:'it13', name:'Maccaroni al Forno',    desc:'Mit Champignons, Schinken, Hackfleisch, überbacken' },
+        { id:'it14', name:'Spaghetti Carbonara',   desc:'Mit Schinken, Eiern und Sahnesauce' },
+      ]},
+      { name: 'Beilagen', items: [
+        { id:'it15', name:'Pommes',          desc:'Mit Ketchup und Mayo' },
+        { id:'it16', name:'Knoblauchbrot',   desc:'Mit Knoblauchdip' },
+        { id:'it17', name:'Pizza-Brötchen',  desc:'Gefüllt mit Käse und Knoblauchdip' },
+        { id:'it18', name:'Rucola Salat',    desc:'Mit Parmesan und Balsamico' },
+      ]},
+      { name: 'Desserts', items: [
+        { id:'it19', name:'Tiramisu',    desc:'Mascarpone, Kaffee, Löffelbiskuit, Kakao' },
+        { id:'it20', name:'Panna Cotta', desc:'Mit Erdbeer-, Mango- oder Karamellsauce' },
+      ]},
+    ]
+  }
+};
+
+// ── State ─────────────────────────────────────────────────
+const qty = {};
+let step = 1;
+const TOTAL = 4;
+
+// ── Init ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('f-datum').min = new Date().toISOString().split('T')[0];
+
+  renderMenuPanel('sushi',      'panel-sushi');
+  renderMenuPanel('indisch',    'panel-indisch');
+  renderMenuPanel('italienisch','panel-italienisch');
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  updateNav();
+});
+
+// ── Render menu ───────────────────────────────────────────
+function renderMenuPanel(cat, panelId) {
+  const data = MENU[cat];
+  let html = '';
+  data.sections.forEach(sec => {
+    html += `<div class="menu-cat-title">${sec.name}</div>`;
+    sec.items.forEach(item => {
+      html += `
+        <div class="menu-item">
+          <div class="mi-info">
+            <div class="mi-name">${item.name}</div>
+            ${item.desc ? `<div class="mi-desc">${item.desc}</div>` : ''}
+          </div>
+          <div class="qty">
+            <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
+            <div class="qty-num" id="qn-${item.id}">0</div>
+            <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+          </div>
+        </div>`;
+    });
+  });
+  document.getElementById(panelId).innerHTML = html;
+}
+
+function changeQty(id, delta) {
+  qty[id] = Math.max(0, (qty[id] || 0) + delta);
+  const el = document.getElementById('qn-' + id);
+  el.textContent = qty[id];
+  el.className = 'qty-num' + (qty[id] > 0 ? ' has-qty' : '');
+  refreshOrderPreview();
+}
+
+function getSelected() {
+  const out = [];
+  Object.keys(MENU).forEach(cat => {
+    MENU[cat].sections.forEach(sec => {
+      sec.items.forEach(item => {
+        if (qty[item.id] > 0)
+          out.push({ ...item, qty: qty[item.id], cat: MENU[cat].label });
+      });
+    });
+  });
+  return out;
+}
+
+function refreshOrderPreview() {
+  const sel = getSelected();
+  const box = document.getElementById('order-preview');
+  if (!sel.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  document.getElementById('op-items').innerHTML = sel.map(i =>
+    `<div class="op-row"><span class="op-badge">${i.qty}×</span>${i.name}</div>`
+  ).join('');
+}
+
+// ── Navigation ────────────────────────────────────────────
+function nextStep() {
+  if (!validate(step)) return;
+  if (step === TOTAL) { submitOrder(); return; }
+  goTo(step + 1);
+}
+
+function prevStep() {
+  if (step > 1) goTo(step - 1);
+}
+
+function goTo(target) {
+  document.getElementById('step-' + step).classList.remove('active');
+  step = target;
+  document.getElementById('step-' + step).classList.add('active');
+  updateIndicators();
+  updateNav();
+  if (step === 4) buildFinalSummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateIndicators() {
+  for (let i = 1; i <= TOTAL; i++) {
+    const node = document.getElementById('si-' + i);
+    const circ = document.getElementById('sc-' + i);
+    node.className = 'step-node' + (i === step ? ' active' : i < step ? ' done' : '');
+    circ.textContent = i < step ? '✓' : i;
+  }
+  for (let i = 1; i < TOTAL; i++) {
+    const line = document.getElementById('sl-' + i);
+    line.className = 'step-line' + (i < step ? ' done' : '');
+  }
+}
+
+function updateNav() {
+  const btnBack = document.getElementById('btn-back');
+  const btnNext = document.getElementById('btn-next');
+  btnBack.style.display = step > 1 ? 'block' : 'none';
+  btnNext.textContent = step === TOTAL ? '✅ Jetzt verbindlich bestellen' : 'Weiter →';
+  btnNext.disabled = false;
+}
+
+// ── Validation ────────────────────────────────────────────
+function validate(s) {
+  let ok = true;
+  if (s === 1) {
+    ok = chk('f-datum',    'e-datum',    v => !!v)          && ok;
+    ok = chk('f-uhrzeit',  'e-uhrzeit',  v => !!v)          && ok;
+    ok = chk('f-personen', 'e-personen', v => parseInt(v)>0) && ok;
+  }
+  if (s === 2) {
+    ok = chk('f-vorname',  'e-vorname',  v => v.trim().length > 0) && ok;
+    ok = chk('f-nachname', 'e-nachname', v => v.trim().length > 0) && ok;
+    ok = chk('f-telefon',  'e-telefon',  v => v.trim().length > 0) && ok;
+  }
+  if (s === 3) {
+    if (!getSelected().length) {
+      alert('Bitte wählen Sie mindestens ein Gericht aus.');
+      ok = false;
+    }
+  }
+  return ok;
+}
+
+function chk(fieldId, errId, test) {
+  const val = document.getElementById(fieldId).value;
+  const pass = test(val);
+  document.getElementById(fieldId).classList.toggle('err', !pass);
+  document.getElementById(errId).classList.toggle('show', !pass);
+  return pass;
+}
+
+// ── Final summary ─────────────────────────────────────────
+function fmtDate(v) {
+  return new Date(v + 'T00:00:00').toLocaleDateString('de-DE',
+    { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+
+function buildFinalSummary() {
+  const datum    = document.getElementById('f-datum').value;
+  const uhrzeit  = document.getElementById('f-uhrzeit').value;
+  const personen = document.getElementById('f-personen').value;
+  const vorname  = document.getElementById('f-vorname').value;
+  const nachname = document.getElementById('f-nachname').value;
+  const telefon  = document.getElementById('f-telefon').value;
+  const email    = document.getElementById('f-email').value;
+  const notizen  = document.getElementById('f-notizen').value;
+  const sel      = getSelected();
+
+  let html = `
+    <div class="sum-section">
+      <div class="sum-cat">Veranstaltung</div>
+      <div class="sum-row"><span class="sl">Datum</span><span class="sv">${fmtDate(datum)}</span></div>
+      <div class="sum-row"><span class="sl">Uhrzeit</span><span class="sv">${uhrzeit} Uhr</span></div>
+      <div class="sum-row"><span class="sl">Personen</span><span class="sv">${personen}</span></div>
+    </div>
+    <div class="sum-section">
+      <div class="sum-cat">Kontakt</div>
+      <div class="sum-row"><span class="sl">Name</span><span class="sv">${vorname} ${nachname}</span></div>
+      <div class="sum-row"><span class="sl">Telefon</span><span class="sv">${telefon}</span></div>
+      ${email ? `<div class="sum-row"><span class="sl">E-Mail</span><span class="sv">${email}</span></div>` : ''}
+    </div>
+    <div class="sum-section">
+      <div class="sum-cat">Bestellte Gerichte (${sel.length} Positionen)</div>
+      ${sel.map(i => `<div class="sum-row"><span class="sl">${i.name}</span><span class="sv">${i.qty}× Portion${i.qty>1?'en':''}</span></div>`).join('')}
+    </div>
+    ${notizen ? `<div class="sum-section"><div class="sum-cat">Anmerkungen</div><div style="font-size:.88rem;padding:6px 0;line-height:1.5">${notizen}</div></div>` : ''}
+  `;
+  document.getElementById('final-summary').innerHTML = html;
+}
+
+// ── Submit ────────────────────────────────────────────────
+async function submitOrder() {
+  const datum    = document.getElementById('f-datum').value;
+  const uhrzeit  = document.getElementById('f-uhrzeit').value;
+  const personen = document.getElementById('f-personen').value;
+  const vorname  = document.getElementById('f-vorname').value;
+  const nachname = document.getElementById('f-nachname').value;
+  const telefon  = document.getElementById('f-telefon').value;
+  const email    = document.getElementById('f-email').value;
+  const notizen  = document.getElementById('f-notizen').value;
+  const sel      = getSelected();
+
+  const orderText = sel.map(i => `${i.qty}x ${i.name} (${i.cat})`).join('\n');
+
+  const btn = document.getElementById('btn-next');
+  btn.textContent = 'Wird gesendet …';
+  btn.disabled = true;
+
+  const payload = {
+    access_key:   WEB3FORMS_KEY,
+    subject:      `🍽️ Neue Bestellung – ${vorname} ${nachname} – ${fmtDate(datum)}`,
+    Veranstaltung:'Schleswig-Holstein Handball Cup',
+    Datum:         fmtDate(datum),
+    Uhrzeit:       uhrzeit + ' Uhr',
+    Personen:      personen,
+    Name:         `${vorname} ${nachname}`,
+    Telefon:       telefon,
+    Email:         email || '—',
+    Bestellung:    orderText,
+    Anmerkungen:   notizen || '—',
+  };
+
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (json.success) {
+      showSuccess();
+    } else {
+      throw new Error(json.message);
+    }
+  } catch (err) {
+    alert('⚠️ Fehler beim Senden: ' + err.message);
+    btn.textContent = '✅ Jetzt verbindlich bestellen';
+    btn.disabled = false;
+  }
+}
+
+function showSuccess() {
+  document.getElementById('main-wrap').style.display    = 'none';
+  document.getElementById('bottom-bar').style.display   = 'none';
+  document.querySelector('.progress-wrap').style.display = 'none';
+  document.getElementById('success-screen').classList.add('show');
+}
+</script>
+</body>
+</html>
